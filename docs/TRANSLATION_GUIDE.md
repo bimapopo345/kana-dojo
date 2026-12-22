@@ -111,27 +111,27 @@ core/i18n/locales/
 
 5. **Submit a pull request**
 
-### Option 2: Use CSV Export (Recommended for Non-Technical Translators)
+### Option 2: Edit the locale JSON directly (recommended for non-technical translators)
 
-1. **Export translations to CSV**
+There is currently no CSV export/import script in the repository, so the reliable way
+to translate without running the app is to edit the JSON files and let the validator
+check them.
+
+1. **Open your language file**
+   - Browse `core/i18n/locales/<lang>/` on GitHub and pick a file (for example `common.json`)
+   - Click the pencil icon to edit it in the browser
+
+2. **Translate the values**
+   - Keep every key exactly as it is in `en/`
+   - Translate only the text after the colon
+
+3. **Validate your translations**
 
    ```bash
-   npm run i18n:export-csv
+   npm run i18n:validate
    ```
 
-   This creates CSV files in `scripts/i18n/reports/`
-
-2. **Edit in Excel/Google Sheets**
-   - Open the CSV files
-   - Translate the columns for your language
-   - Leave the `Key` column unchanged
-
-3. **Send the CSV files back**
-   - Email them to the project maintainer
-   - Or upload them in a GitHub issue
-
-4. **We'll import them for you**
-   (Import script coming soon)
+4. **Submit a pull request**
 
 ---
 
@@ -418,22 +418,20 @@ Creates autocomplete for developers:
 npm run i18n:generate-types
 ```
 
-### Export to CSV
+### Check the i18n Configuration
 
-Export all translations to CSV files for easier editing:
+Validate the locale configuration (supported languages, namespaces, file layout):
 
 ```bash
-npm run i18n:export-csv
+npm run i18n:config:check
 ```
 
-Files are saved to: `scripts/i18n/reports/*.csv`
+### Run Everything
 
-### Scan for Hardcoded Strings
-
-Find untranslated strings in the codebase:
+Run the config check, the translation validation and type generation in one go:
 
 ```bash
-npm run i18n:scan
+npm run i18n:check
 ```
 
 ---
