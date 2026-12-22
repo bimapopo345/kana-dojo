@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { enforceRateLimit } from '@/shared/infra/server/apiGuard';
 
 /**
  * IndexNow API Route
@@ -23,6 +24,10 @@ interface IndexNowSubmission {
  */
 export async function POST(request: NextRequest) {
   try {
+    // Throttle before doing any work: this route triggers outbound requests.
+    const limited = await enforceRateLimit(request);
+    if (limited) return limited;
+
     // Verify API key is configured
     if (!INDEXNOW_KEY) {
       return NextResponse.json(
@@ -46,11 +51,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate URLs belong to our domain
+    // Validate URLs belong to our domain. Compare the exact hostname so
+    // look-alikes such as kanadojo.com.evil.example are rejected.
     const validUrls = urlList.filter(u => {
       try {
         const parsed = new URL(u);
-        return parsed.hostname === 'kanadojo.com';
+        return (
+          parsed.protocol === 'https:' &&
+          parsed.hostname === new URL(SITE_URL).hostname
+        );
       } catch {
         return false;
       }

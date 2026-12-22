@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { enforceRateLimit } from '@/shared/infra/server/apiGuard';
 
 /**
  * Sitemap Submission API Route
@@ -6,6 +7,7 @@ import { NextRequest, NextResponse } from 'next/server';
  */
 
 const SITE_URL = 'https://kanadojo.com';
+const SITE_HOSTNAME = new URL(SITE_URL).hostname;
 
 interface SubmissionResult {
   engine: 'google' | 'bing';
@@ -20,22 +22,39 @@ interface SubmissionResult {
  */
 export async function POST(request: NextRequest) {
   try {
+    const limited = await enforceRateLimit(request);
+    if (limited) return limited;
+
     const body = await request.json();
     const sitemapUrl = body.sitemapUrl || `${SITE_URL}/sitemap.xml`;
 
-    // Validate sitemap URL
-    if (!sitemapUrl.startsWith(SITE_URL)) {
+    // Validate sitemap URL. A prefix check would also accept look-alike hosts
+    // such as https://kanadojo.com.evil.example, so compare the parsed origin.
+    let parsedSitemapUrl: URL;
+    try {
+      parsedSitemapUrl = new URL(String(sitemapUrl));
+    } catch {
       return NextResponse.json(
         { error: 'Invalid sitemap URL' },
         { status: 400 },
       );
     }
+    if (
+      parsedSitemapUrl.protocol !== 'https:' ||
+      parsedSitemapUrl.hostname !== SITE_HOSTNAME
+    ) {
+      return NextResponse.json(
+        { error: 'Invalid sitemap URL' },
+        { status: 400 },
+      );
+    }
+    const normalizedSitemapUrl = parsedSitemapUrl.toString();
 
     const results: SubmissionResult[] = [];
 
     // Submit to Google
     try {
-      const googlePingUrl = `https://www.google.com/ping?sitemap=${encodeURIComponent(sitemapUrl)}`;
+      const googlePingUrl = `https://www.google.com/ping?sitemap=${encodeURIComponent(normalizedSitemapUrl)}`;
       const googleResponse = await fetch(googlePingUrl, { method: 'GET' });
 
       results.push({
@@ -54,7 +73,7 @@ export async function POST(request: NextRequest) {
 
     // Submit to Bing
     try {
-      const bingPingUrl = `https://www.bing.com/ping?sitemap=${encodeURIComponent(sitemapUrl)}`;
+      const bingPingUrl = `https://www.bing.com/ping?sitemap=${encodeURIComponent(normalizedSitemapUrl)}`;
       const bingResponse = await fetch(bingPingUrl, { method: 'GET' });
 
       results.push({
@@ -76,7 +95,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: allSuccess,
-        sitemapUrl,
+        sitemapUrl: normalizedSitemapUrl,
         results,
         timestamp: new Date().toISOString(),
       },
