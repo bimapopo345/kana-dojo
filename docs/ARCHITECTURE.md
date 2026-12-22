@@ -681,15 +681,15 @@ import { NewComponent } from '@/shared/ui-composite';
 
 ### Adding a New Translation
 
-1. **Add key in all language files:**
+1. **Add key in all language files** (one file per namespace, per locale):
 
 ```json
-// core/i18n/locales/en.json
+// core/i18n/locales/en/common.json
 {
   "newKey": "New translation"
 }
 
-// core/i18n/locales/es.json
+// core/i18n/locales/es/common.json
 {
   "newKey": "Nueva traducción"
 }
