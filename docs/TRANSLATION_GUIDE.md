@@ -111,27 +111,22 @@ core/i18n/locales/
 
 5. **Submit a pull request**
 
-### Option 2: Use CSV Export (Recommended for Non-Technical Translators)
+### Option 2: Translate the namespace files directly (Recommended for Non-Technical Translators)
 
-1. **Export translations to CSV**
+1. Open the file for the area you want to translate, for example:
 
-   ```bash
-   npm run i18n:export-csv
+   ```
+   core/i18n/locales/en/common.json
    ```
 
-   This creates CSV files in `scripts/i18n/reports/`
+2. Copy it to your language folder (`core/i18n/locales/<lang>/common.json`) and
+   translate the values. Keep the keys and any `{placeholder}` text unchanged.
 
-2. **Edit in Excel/Google Sheets**
-   - Open the CSV files
-   - Translate the columns for your language
-   - Leave the `Key` column unchanged
+3. Validate before opening a pull request:
 
-3. **Send the CSV files back**
-   - Email them to the project maintainer
-   - Or upload them in a GitHub issue
-
-4. **We'll import them for you**
-   (Import script coming soon)
+   ```bash
+   npm run i18n:validate
+   ```
 
 ---
 
@@ -418,23 +413,29 @@ Creates autocomplete for developers:
 npm run i18n:generate-types
 ```
 
-### Export to CSV
-
-Export all translations to CSV files for easier editing:
+### Check for Missing Keys
 
 ```bash
-npm run i18n:export-csv
+npm run i18n:validate
 ```
 
-Files are saved to: `scripts/i18n/reports/*.csv`
+Reports any key that exists in one language but not another.
 
-### Scan for Hardcoded Strings
-
-Find untranslated strings in the codebase:
+### Validate the i18n Configuration
 
 ```bash
-npm run i18n:scan
+npm run i18n:config:check
 ```
+
+Checks that `core/i18n/config.ts` is consistent with the locale folders.
+
+### Run Everything at Once
+
+```bash
+npm run i18n:check
+```
+
+Runs the config check, the translation validation and the type generation.
 
 ---
 
