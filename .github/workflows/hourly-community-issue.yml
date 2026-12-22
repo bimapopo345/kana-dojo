@@ -113,6 +113,27 @@ jobs:
               return emojiBank[Math.floor(Math.random() * emojiBank.length)];
             }
 
+            // Returns true when the item already exists in the destination file,
+            // so the generator does not open an issue for a duplicate.
+            function alreadyInSource(existing, fields, item) {
+              if (!Array.isArray(existing) || !item) {
+                return false;
+              }
+              return existing.some(function(entry) {
+                if (typeof entry === 'string') {
+                  return fields.some(function(field) {
+                    return typeof item[field] === 'string' && item[field] === entry;
+                  });
+                }
+                if (!entry || typeof entry !== 'object') {
+                  return false;
+                }
+                return fields.some(function(field) {
+                  return item[field] !== undefined && entry[field] === item[field];
+                });
+              });
+            }
+
             function findRandomEligible(items, predicate) {
               if (!Array.isArray(items) || items.length === 0) {
                 return null;
@@ -423,6 +444,9 @@ jobs:
               if (nextType === 'theme') {
               // Skip items that are already issued OR completed OR already exist in main
               item = findRandomEligible(themes, function(th) {
+                if (alreadyInSource(existingThemes, ['id', 'name'], th)) {
+                  return false;
+                }
                 if (th.issued) {
                   return false;
                 }
@@ -467,6 +491,9 @@ jobs:
               
               } else if (nextType === 'fact') {
               item = findRandomEligible(facts, function(f) {
+                if (alreadyInSource(existingFacts, ['fact'], f)) {
+                  return false;
+                }
                 if (f.issued) {
                   return false;
                 }
@@ -511,6 +538,9 @@ jobs:
               } else if (nextType === 'proverb') {
               // Proverb
               item = findRandomEligible(proverbs, function(p) {
+                if (alreadyInSource(existingProverbs, ['japanese'], p)) {
+                  return false;
+                }
                 if (p.issued) {
                   return false;
                 }
@@ -556,6 +586,9 @@ jobs:
               backlogChanged = true;
               } else if (nextType === 'haiku') {
               item = findRandomEligible(haiku, function(h) {
+                if (alreadyInSource(existingHaiku, ['japanese'], h)) {
+                  return false;
+                }
                 if (h.issued) {
                   return false;
                 }
@@ -642,6 +675,9 @@ jobs:
               } else if (nextType === 'grammar') {
               // Grammar
               item = findRandomEligible(grammar, function(g) {
+                if (alreadyInSource(existingGrammar, ['japanese', 'grammar'], g)) {
+                  return false;
+                }
                 if (g.issued) {
                   return false;
                 }
@@ -687,6 +723,9 @@ jobs:
               } else if (nextType === 'animeQuote') {
               // Anime Quote
               item = findRandomEligible(animeQuotes, function(q) {
+                if (alreadyInSource(existingAnimeQuotes, ['japanese'], q)) {
+                  return false;
+                }
                 if (q.issued) {
                   return false;
                 }
@@ -732,6 +771,9 @@ jobs:
               backlogChanged = true;
               } else if (nextType === 'videoGameQuote') {
               item = findRandomEligible(videoGameQuotes, function(q) {
+                if (alreadyInSource(existingVideoGameQuotes, ['japanese'], q)) {
+                  return false;
+                }
                 if (q.issued) {
                   return false;
                 }
