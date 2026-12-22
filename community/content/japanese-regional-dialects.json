@@ -467,5 +467,12 @@
   "english": "really",
   "region": "Kansai",
   "note": "Very common in Osaka/Kyoto speech. (Set 3)"
-}  
+  },
+  {
+  "dialect": "〜じゃけぇ",
+  "standardJapanese": "〜だから",
+  "english": "because",
+  "region": "Hiroshima",
+  "note": "Common causal ending. (Set 1)"
+  }
 ]
