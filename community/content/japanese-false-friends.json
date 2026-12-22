@@ -490,5 +490,11 @@
     "termB": "anime (English usage)",
     "explanation": "In Japanese it can refer to animation in general. (Set 2)",
     "example": "子どものころからアニメが好きだ。"
+  },
+  {
+    "termA": "ナンバー (nanbaa)",
+    "termB": "number (English)",
+    "explanation": "Can mean ranking position in Japanese usage. (Set 3)",
+    "example": "彼はチームのナンバー1だ。"
   }
 ]
