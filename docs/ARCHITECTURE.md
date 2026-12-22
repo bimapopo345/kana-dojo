@@ -684,12 +684,12 @@ import { NewComponent } from '@/shared/ui-composite';
 1. **Add key in all language files:**
 
 ```json
-// core/i18n/locales/en.json
+// core/i18n/locales/en/common.json
 {
   "newKey": "New translation"
 }
 
-// core/i18n/locales/es.json
+// core/i18n/locales/es/common.json
 {
   "newKey": "Nueva traducción"
 }
