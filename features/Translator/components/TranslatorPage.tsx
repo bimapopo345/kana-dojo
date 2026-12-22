@@ -7,6 +7,7 @@ import { cn } from '@/shared/utils/utils';
 import { ActionButton } from '@/shared/ui/components/ActionButton';
 
 import useTranslatorStore from '../store/useTranslatorStore';
+import { useIsOnline } from '../hooks/useIsOnline';
 import TranslatorInput from './TranslatorInput';
 import TranslatorOutput from './TranslatorOutput';
 import TranslationHistory from './TranslationHistory';
@@ -105,7 +106,6 @@ function TranslatorPageContent({ locale: _locale = 'en' }: TranslatorPageProps) 
     romanization,
     isLoading,
     error,
-    isOffline,
     verificationRequired,
     history,
     setSourceText,
@@ -119,6 +119,8 @@ function TranslatorPageContent({ locale: _locale = 'en' }: TranslatorPageProps) 
     restoreFromHistory,
     initFromUrlParams,
   } = useTranslatorStore();
+
+  const isOffline = !useIsOnline();
 
   // Load history on mount
   useEffect(() => {

@@ -75,7 +75,9 @@ export function getErrorMessage(code: string): string {
  * Check if the browser is online
  */
 export function isOnline(): boolean {
-  if (typeof navigator === 'undefined') {
+  // Node.js 21+ defines a global `navigator` without `onLine`, so check the
+  // property itself instead of the object: on the server we assume online.
+  if (typeof navigator === 'undefined' || typeof navigator.onLine !== 'boolean') {
     return true; // Assume online in SSR
   }
   return navigator.onLine;
