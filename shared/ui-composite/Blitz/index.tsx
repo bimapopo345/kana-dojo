@@ -129,12 +129,15 @@ export default function Blitz<T>({ config }: BlitzProps<T>) {
     },
   });
 
-  // Refs for stable callbacks
+  // Refs for stable callbacks. They are updated in an effect (not during
+  // render) and the effect is declared before the ones that read them, so the
+  // refs are current by the time those run.
   const generateQuestionRef = useRef(generateQuestion);
-  generateQuestionRef.current = generateQuestion;
-
   const generateOptionsRef = useRef(generateOptions);
-  generateOptionsRef.current = generateOptions;
+  useEffect(() => {
+    generateQuestionRef.current = generateQuestion;
+    generateOptionsRef.current = generateOptions;
+  });
 
   // Initialize question
   useEffect(() => {
